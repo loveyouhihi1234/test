@@ -1,0 +1,309 @@
+<!doctype html>
+<html lang="vi">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>TaxCap Suite — Tải HĐĐT, Hồ sơ thuế &amp; Captcha</title>
+    <style>
+      * { box-sizing: border-box; }
+      html, body {
+        margin: 0;
+        padding: 0;
+        height: 100%;
+        width: 100%;
+        overflow: hidden;
+        font: 13px/1.45 "Segoe UI", system-ui, -apple-system, sans-serif;
+        color: #0f172a;
+        background: #f8fafc;
+      }
+      .shell {
+        display: flex;
+        flex-direction: column;
+        height: 100%;
+        width: 100%;
+      }
+      .shell-header {
+        flex: none;
+        background: #ffffff;
+        border-bottom: 1px solid #e2e8f0;
+        padding: 10px 12px 8px;
+      }
+      .brand-row {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 8px;
+        margin-bottom: 8px;
+      }
+      .brand-title {
+        font-size: 14px;
+        font-weight: 700;
+        color: #0f172a;
+        letter-spacing: -0.01em;
+        white-space: nowrap;
+      }
+      .brand-meta {
+        font-size: 11px;
+        color: #64748b;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+      }
+      .brand-meta.locked {
+        color: #b45309;
+        font-weight: 600;
+      }
+      .brand-meta.active {
+        color: #15803d;
+        font-weight: 600;
+      }
+      .main-tabs {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 4px;
+        padding: 3px;
+        background: #f1f5f9;
+        border-radius: 8px;
+      }
+      .main-tab-btn {
+        border: none;
+        background: transparent;
+        color: #475569;
+        font: inherit;
+        font-size: 12px;
+        font-weight: 600;
+        padding: 7px 6px;
+        border-radius: 6px;
+        cursor: pointer;
+        white-space: nowrap;
+        transition: background-color 140ms ease, color 140ms ease, box-shadow 140ms ease;
+      }
+      .main-tab-btn:hover:not(:disabled):not(.active) {
+        color: #0f172a;
+        background: rgba(255, 255, 255, 0.65);
+      }
+      .main-tab-btn.active {
+        background: #0b6bcb;
+        color: #ffffff;
+        box-shadow: 0 1px 2px rgba(15, 23, 42, 0.12);
+      }
+      .main-tab-btn:disabled {
+        opacity: 0.45;
+        cursor: not-allowed;
+      }
+      .shell-body {
+        flex: 1;
+        min-height: 0;
+        position: relative;
+        background: #f8fafc;
+      }
+      .hidden {
+        display: none !important;
+      }
+      .tab-frame {
+        width: 100%;
+        height: 100%;
+        border: 0;
+        display: block;
+        background: #ffffff;
+      }
+      .lock-view {
+        height: 100%;
+        overflow-y: auto;
+        padding: 16px 14px;
+      }
+      .card {
+        background: #ffffff;
+        border: 1px solid #e2e8f0;
+        border-radius: 10px;
+        padding: 14px;
+        margin-bottom: 12px;
+      }
+      .card-title {
+        font-size: 13px;
+        font-weight: 700;
+        color: #0f172a;
+        margin: 0 0 4px;
+      }
+      .card-sub {
+        font-size: 11.5px;
+        color: #64748b;
+        margin: 0 0 12px;
+        line-height: 1.5;
+      }
+      .alert-warn {
+        padding: 9px 11px;
+        margin-bottom: 12px;
+        border-radius: 8px;
+        border: 1px solid #fcd34d;
+        background: #fffbeb;
+        color: #92400e;
+        font-size: 11.5px;
+        line-height: 1.45;
+      }
+      .field-label {
+        display: block;
+        font-size: 11.5px;
+        font-weight: 600;
+        color: #334155;
+        margin-bottom: 4px;
+      }
+      input[type="text"] {
+        width: 100%;
+        padding: 8px 10px;
+        border: 1px solid #cbd5e1;
+        border-radius: 7px;
+        font: inherit;
+        background: #ffffff;
+        color: #0f172a;
+        margin-bottom: 10px;
+      }
+      input[type="text"]:focus {
+        outline: 2px solid rgba(11, 107, 203, 0.25);
+        border-color: #0b6bcb;
+      }
+      .mono {
+        font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+        font-variant-numeric: tabular-nums;
+      }
+      details.subtle-details {
+        margin-bottom: 10px;
+        font-size: 11.5px;
+        color: #475569;
+      }
+      details.subtle-details summary {
+        cursor: pointer;
+        margin-bottom: 6px;
+        font-weight: 600;
+      }
+      button.primary {
+        width: 100%;
+        padding: 9px 12px;
+        border: 1px solid #0b6bcb;
+        border-radius: 7px;
+        background: #0b6bcb;
+        color: #ffffff;
+        font: inherit;
+        font-weight: 600;
+        cursor: pointer;
+      }
+      button.primary:hover:not(:disabled) {
+        background: #0958a8;
+      }
+      button.primary:disabled {
+        opacity: 0.6;
+        cursor: not-allowed;
+      }
+      .status {
+        margin-top: 8px;
+        font-size: 11.5px;
+        color: #475569;
+        min-height: 16px;
+      }
+      .status.ok { color: #15803d; font-weight: 600; }
+      .status.err { color: #b91c1c; font-weight: 600; }
+      .feature-list {
+        margin: 8px 0 0;
+        padding-left: 16px;
+        font-size: 11.5px;
+        color: #475569;
+        line-height: 1.6;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="shell">
+      <header class="shell-header">
+        <div class="brand-row">
+          <span class="brand-title">TaxCap Suite <span style="font-size:10.5px;font-weight:500;color:#64748b;">v2.1.0</span></span>
+          <span id="shellStatus" class="brand-meta">Đang kiểm tra bản quyền…</span>
+        </div>
+        <nav class="main-tabs" role="tablist" aria-label="Chức năng chính TaxCap Suite">
+          <button type="button" role="tab" class="main-tab-btn active" data-main-tab="hddt" aria-selected="true" disabled>
+            Tải HĐĐT
+          </button>
+          <button type="button" role="tab" class="main-tab-btn" data-main-tab="hoso" aria-selected="false" disabled>
+            Tải Hồ sơ
+          </button>
+          <button type="button" role="tab" class="main-tab-btn" data-main-tab="captcha" aria-selected="false" disabled>
+            Captcha
+          </button>
+        </nav>
+      </header>
+
+      <div class="shell-body">
+        <!-- Màn hình khóa bản quyền chung cho cả 3 tính năng -->
+        <section id="shellLockView" class="lock-view hidden" aria-label="Kích hoạt mã bản quyền">
+          <div id="shellLockAlert" class="alert-warn hidden"></div>
+
+          <div class="card">
+            <h1 class="card-title">Kích hoạt để mở khóa cả 3 tính năng</h1>
+            <p class="card-sub">
+              Nhập 1 mã kích hoạt duy nhất để mở khóa đồng thời <strong>Tải HĐĐT</strong>, <strong>Tải Hồ sơ thuế</strong> và <strong>Tự điền Captcha</strong>.
+            </p>
+
+            <label class="field-label" for="shellKeyInput">Mã kích hoạt</label>
+            <input
+              type="text"
+              id="shellKeyInput"
+              class="mono"
+              placeholder="Ví dụ: TC-MINH-8F2A"
+              autocomplete="off"
+              style="text-transform:uppercase;"
+            />
+
+            <div id="shellUrlDirectWrap" class="hidden">
+              <label class="field-label" for="shellApiInput">URL Google Apps Script (chế độ Dev)</label>
+              <input
+                type="text"
+                id="shellApiInput"
+                placeholder="https://script.google.com/macros/s/.../exec"
+                autocomplete="off"
+              />
+            </div>
+
+            <button type="button" class="primary" id="shellActivateBtn">Kích hoạt &amp; Mở khóa</button>
+            <div class="status" id="shellActivateStatus"></div>
+          </div>
+
+          <div class="card">
+            <div class="card-title" style="font-size:12px;">Thông tin thiết bị &amp; phạm vi sử dụng</div>
+            <div class="card-sub" style="margin-bottom:4px;">
+              Mã thiết bị (phần cứng): <code class="mono" id="shellDeviceId">—</code>
+              <div id="shellDeviceLabel" style="margin-top:2px;font-size:11px;color:#475569;"></div>
+            </div>
+            <ul class="feature-list">
+              <li><strong>Tab 1 — Tải HĐĐT:</strong> Tải hàng loạt Excel, XML, HTML, PDF và kiểm tra rủi ro trên hoadondientu.gdt.gov.vn.</li>
+              <li><strong>Tab 2 — Tải Hồ sơ:</strong> Tải hàng loạt tờ khai &amp; thông báo trên dichvucong.gdt.gov.vn và Thuế điện tử.</li>
+              <li><strong>Tab 3 — Captcha:</strong> Tự điền captcha cục bộ (SVG + ONNX) cho 46 cổng Thuế, BHXH, Hải quan, Ngân hàng &amp; Hóa đơn.</li>
+            </ul>
+          </div>
+        </section>
+
+        <!-- 3 khung giao diện cô lập — giữ nguyên trong DOM khi chuyển tab để không gián đoạn tiến trình tải -->
+        <iframe
+          id="frame-hddt"
+          class="tab-frame hidden"
+          title="Tải hóa đơn điện tử hàng loạt"
+          data-src="panels/hddt/index.html"
+        ></iframe>
+        <iframe
+          id="frame-hoso"
+          class="tab-frame hidden"
+          title="Tải hồ sơ thuế hàng loạt"
+          data-src="panels/hoso/index.html"
+        ></iframe>
+        <iframe
+          id="frame-captcha"
+          class="tab-frame hidden"
+          title="Tự điền Captcha TaxCap"
+          data-src="panels/captcha/index.html"
+        ></iframe>
+      </div>
+    </div>
+
+    <script src="config.js"></script>
+    <script src="license.js"></script>
+    <script src="sidepanel.js"></script>
+  </body>
+</html>
