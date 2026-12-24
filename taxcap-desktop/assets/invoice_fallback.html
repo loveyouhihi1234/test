@@ -1,0 +1,241 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <title>Hóa đơn điện tử — Bản thể hiện Trống đồng (TaxCap Desktop)</title>
+  <style>
+    @page {
+      size: A4 portrait;
+      margin: 8mm;
+    }
+    * { box-sizing: border-box; }
+    html, body {
+      margin: 0;
+      padding: 0;
+      font-family: "Times New Roman", "Liberation Serif", Georgia, serif;
+      color: #0f172a;
+      font-size: 13px;
+      line-height: 1.4;
+      background: #ffffff;
+      -webkit-print-color-adjust: exact !important;
+      print-color-adjust: exact !important;
+    }
+    .invoice-sheet {
+      position: relative;
+      width: 100%;
+      padding: 18px 22px 20px;
+      border: 1.5px solid #991b1b;
+      background-color: #ffffff;
+      background-image: {{BG_IMAGE_CSS}};
+      background-size: 100% 100%;
+      background-repeat: no-repeat;
+      background-position: center center;
+    }
+    .header-grid {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      border-bottom: 1.5px solid #991b1b;
+      padding-bottom: 10px;
+      margin-bottom: 10px;
+    }
+    .header-center {
+      flex: 1;
+      text-align: center;
+      padding: 0 12px;
+    }
+    .header-title {
+      font-size: 20px;
+      font-weight: 700;
+      color: #991b1b;
+      text-transform: uppercase;
+      letter-spacing: 0.4px;
+    }
+    .header-sub {
+      font-size: 12px;
+      font-style: italic;
+      color: #334155;
+      margin-top: 2px;
+    }
+    .header-meta {
+      min-width: 180px;
+      font-size: 12.5px;
+      line-height: 1.55;
+    }
+    .party-box {
+      border-bottom: 1px dashed #cbd5e1;
+      padding: 6px 0 8px;
+      margin-bottom: 8px;
+    }
+    .party-row {
+      margin: 2px 0;
+    }
+    .party-label {
+      color: #334155;
+    }
+    .party-val {
+      font-weight: 700;
+    }
+    table.goods {
+      width: 100%;
+      border-collapse: collapse;
+      margin-top: 8px;
+      font-size: 12px;
+    }
+    table.goods th,
+    table.goods td {
+      border: 1px solid #475569;
+      padding: 5px 6px;
+      vertical-align: top;
+    }
+    table.goods th {
+      background: rgba(248, 250, 252, 0.9);
+      text-align: center;
+      font-weight: 700;
+    }
+    table.goods tr {
+      break-inside: avoid;
+      page-break-inside: avoid;
+    }
+    .num { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+    .ctr { text-align: center; }
+    .totals-box {
+      margin-top: 10px;
+      margin-left: auto;
+      width: 58%;
+      font-size: 12.5px;
+      break-inside: avoid;
+      page-break-inside: avoid;
+    }
+    .totals-row {
+      display: flex;
+      justify-content: space-between;
+      padding: 3px 0;
+      border-bottom: 1px dotted #cbd5e1;
+    }
+    .totals-row.grand {
+      font-size: 14px;
+      font-weight: 700;
+      color: #991b1b;
+      border-bottom: 1.5px solid #991b1b;
+    }
+    .words-line {
+      margin-top: 8px;
+      font-style: italic;
+      font-size: 12.5px;
+    }
+    .sign-grid {
+      display: flex;
+      justify-content: space-between;
+      gap: 20px;
+      margin-top: 18px;
+      break-inside: avoid;
+      page-break-inside: avoid;
+    }
+    .sign-col {
+      flex: 1;
+      text-align: center;
+    }
+    .sign-badge {
+      margin-top: 8px;
+      border: 1px solid #dc2626;
+      background: rgba(254, 242, 242, 0.85);
+      padding: 8px 10px;
+      text-align: left;
+      color: #b91c1c;
+      font-size: 11.5px;
+      background-image: {{SIGN_CHECK_CSS}};
+      background-repeat: no-repeat;
+      background-position: right 10px center;
+      background-size: 46px 46px;
+    }
+    .footer-note {
+      margin-top: 16px;
+      padding-top: 8px;
+      border-top: 1px solid #cbd5e1;
+      font-size: 11px;
+      color: #475569;
+      text-align: center;
+    }
+  </style>
+</head>
+<body>
+  <div class="invoice-sheet">
+    <div class="header-grid">
+      <div style="width: 120px; font-size: 11px; color: #64748b;">
+        {{FORM_BADGE}}
+      </div>
+      <div class="header-center">
+        <div class="header-title">{{INVOICE_TITLE}}</div>
+        <div class="header-sub">(Bản thể hiện hóa đơn điện tử)</div>
+        <div style="margin-top: 4px; font-size: 12.5px;">{{INVOICE_DATE_VN}}</div>
+        {{CQT_CODE_HTML}}
+      </div>
+      <div class="header-meta">
+        <div>Mẫu số: <strong>{{KHMSHDON}}</strong></div>
+        <div>Ký hiệu: <strong>{{KHHDON}}</strong></div>
+        <div>Số: <strong style="color: #991b1b; font-size: 14px;">{{SHDON}}</strong></div>
+      </div>
+    </div>
+
+    <div class="party-box">
+      <div class="party-row"><span class="party-label">Đơn vị bán hàng (Seller): </span><span class="party-val">{{NBTEN}}</span></div>
+      <div class="party-row"><span class="party-label">Mã số thuế (Tax code): </span><span class="party-val">{{NBMST}}</span></div>
+      <div class="party-row"><span class="party-label">Địa chỉ (Address): </span><span>{{NBDCHI}}</span></div>
+    </div>
+
+    <div class="party-box">
+      <div class="party-row"><span class="party-label">Họ tên người mua hàng (Buyer): </span><span>{{NMHVTEN}}</span></div>
+      <div class="party-row"><span class="party-label">Tên đơn vị (Company): </span><span class="party-val">{{NMTEN}}</span></div>
+      <div class="party-row"><span class="party-label">Mã số thuế (Tax code): </span><span class="party-val">{{NMMST}}</span></div>
+      <div class="party-row"><span class="party-label">Địa chỉ (Address): </span><span>{{NMDCHI}}</span></div>
+      <div class="party-row"><span class="party-label">Hình thức thanh toán (Payment): </span><span>{{HTTT}}</span> · <span class="party-label">Tiền tệ: </span><span>{{DVTTE}}</span></div>
+    </div>
+
+    <table class="goods">
+      <thead>
+        <tr>
+          <th style="width: 34px;">STT</th>
+          <th>Tên hàng hóa, dịch vụ</th>
+          <th style="width: 58px;">ĐVT</th>
+          <th style="width: 64px;">Số lượng</th>
+          <th style="width: 86px;">Đơn giá</th>
+          <th style="width: 96px;">Thành tiền</th>
+          <th style="width: 54px;">Thuế suất</th>
+          <th style="width: 86px;">Tiền thuế</th>
+        </tr>
+      </thead>
+      <tbody>
+        {{GOODS_ROWS_HTML}}
+      </tbody>
+    </table>
+
+    <div class="totals-box">
+      <div class="totals-row"><span>Cộng tiền hàng (Sub total):</span><strong class="num">{{TGTCTHUE}}</strong></div>
+      <div class="totals-row"><span>Tiền thuế GTGT (VAT amount):</span><strong class="num">{{TGTTHUE}}</strong></div>
+      {{FEE_ROW_HTML}}
+      <div class="totals-row grand"><span>Tổng cộng tiền thanh toán (Total):</span><span class="num">{{TGTTTBSO}}</span></div>
+    </div>
+
+    <div class="words-line">
+      Số tiền viết bằng chữ (Amount in words): <strong>{{AMOUNT_WORDS}}</strong>
+    </div>
+
+    <div class="sign-grid">
+      <div class="sign-col">
+        <div><strong>Người mua hàng</strong></div>
+        <div style="font-size: 11px; font-style: italic; color: #64748b;">(Ký, ghi rõ họ tên)</div>
+      </div>
+      <div class="sign-col">
+        <div><strong>Người bán hàng</strong></div>
+        <div style="font-size: 11px; font-style: italic; color: #64748b;">(Ký, đóng dấu, ghi rõ họ tên)</div>
+        {{SIGN_BOX_HTML}}
+      </div>
+    </div>
+
+    <div class="footer-note">
+      {{FOOTER_NOTE}}
+    </div>
+  </div>
+</body>
+</html>

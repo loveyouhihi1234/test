@@ -1,0 +1,50 @@
+"""Phân hệ Hồ sơ thuế (DVC từ 01/07/2025 & Thuế điện tử trước 01/07/2025) cho TaxCap Desktop."""
+
+from core.hoso.client import DVC_BASE_URL, GdtHosoClient, HosoApiError, HttpResponse
+from core.hoso.parser import (
+    DOWNLOAD_ROOT,
+    KIND_LABEL,
+    KIND_NONE,
+    MAX_MONTHS,
+    PAGE_SIZE,
+    SOURCES,
+    SPLIT_DATE_ISO,
+    build_hoso_filename,
+    folder_of,
+    is_rejected_status,
+    iso_to_vn_date,
+    parse_detail_page_html,
+    parse_page_info,
+    parse_search_page_html,
+    parse_search_results_html,
+    safe_hoso_name,
+    validate_hoso_date_range,
+    vn_to_iso_date,
+)
+from core.hoso.pipeline import HosoCompanyPipeline
+
+__all__ = [
+    "DOWNLOAD_ROOT",
+    "DVC_BASE_URL",
+    "GdtHosoClient",
+    "HosoApiError",
+    "HosoCompanyPipeline",
+    "HttpResponse",
+    "KIND_LABEL",
+    "KIND_NONE",
+    "MAX_MONTHS",
+    "PAGE_SIZE",
+    "SOURCES",
+    "SPLIT_DATE_ISO",
+    "build_hoso_filename",
+    "folder_of",
+    "is_rejected_status",
+    "iso_to_vn_date",
+    "parse_detail_page_html",
+    "parse_page_info",
+    "parse_search_page_html",
+    "parse_search_results_html",
+    "safe_hoso_name",
+    "validate_hoso_date_range",
+    "vn_to_iso_date",
+]

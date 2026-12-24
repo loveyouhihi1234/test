@@ -1,0 +1,28 @@
+{
+  "name": "taxcap-suite",
+  "version": "2.1.0",
+  "private": true,
+  "description": "TaxCap Suite — Tải HĐĐT, Hồ sơ thuế & Captcha",
+  "scripts": {
+    "dev": "node server.js",
+    "start": "node server.js",
+    "build": "vite build --config taxcap-desktop/frontend/vite.config.ts && node -c server.js && node -c zip-packager.js && node -c dev-chrome-shim.js",
+    "lint": "tsc --noEmit -p taxcap-desktop/frontend/tsconfig.json && node -c server.js && node -c zip-packager.js && node -c dev-chrome-shim.js && node -c extension-captcha/background.js && node -c extension-captcha/sidepanel.js",
+    "test": "node --test server.test.js extension-captcha/tests/extension.test.js && npx --yes tsx --test taxcap-desktop/frontend/src/utils/accounting.test.ts && python3 -m unittest discover -s taxcap-desktop/tests -v"
+  },
+  "dependencies": {
+    "@fontsource/jetbrains-mono": "^5.3.1",
+    "@fontsource/plus-jakarta-sans": "^5.3.1",
+    "@tailwindcss/vite": "^4.3.5",
+    "@tanstack/react-virtual": "^3.15.4",
+    "@types/react": "^19.3.4",
+    "@types/react-dom": "^19.3.0",
+    "@vitejs/plugin-react": "^6.4.0",
+    "lucide-react": "^1.96.0",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "tailwindcss": "^4.3.5",
+    "typescript": "^7.1.2",
+    "vite": "^8.4.5"
+  }
+}

@@ -1,0 +1,18 @@
+# Phụ thuộc cốt lõi cho TaxCap Desktop (Windows 10/11 · Python 3.10 - 3.13)
+# Khung giao diện Desktop (nhân Edge WebView2 cài sẵn trên Windows)
+pywebview>=5.3.0
+
+# Gọi API HTTP & kết nối CDP Headless Edge WebSocket
+requests>=2.32.0
+websocket-client>=1.8.0
+
+# Xuất Excel 11 sheet chuẩn kế toán (TUYỆT ĐỐI KHÔNG dùng Pandas)
+openpyxl>=3.1.5
+
+# Gộp PDF bản thể hiện nền Trống đồng kèm Bookmarks & chèn trang trắng in 2 mặt
+pypdf>=5.1.0
+
+# Xử lý ảnh Captcha (ONNX cài riêng không bắt buộc trong script khởi chạy)
+Pillow>=10.4.0
+numpy>=1.26.4
+onnxruntime>=1.19.0

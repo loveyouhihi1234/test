@@ -1,0 +1,43 @@
+======================================================================
+HƯỚNG DẪN CHẠY THỬ BỘ MÃ NGUỒN TAXCAP SUITE (CHƯA ĐÓNG GÓI .EXE)
+======================================================================
+
+Bộ mã nguồn sau khi giải nén gồm 2 thư mục độc lập:
+  1. taxcap-desktop/     -> Ứng dụng Desktop Windows (Python + PyWebView + UI React đã build sẵn)
+  2. extension-captcha/  -> Extension Chrome Manifest V3 chỉ giữ tính năng giải Captcha 46 cổng + Bản quyền
+
+----------------------------------------------------------------------
+PHẦN 1: CHẠY THỬ ỨNG DỤNG TAXCAP DESKTOP TRÊN WINDOWS 10/11
+----------------------------------------------------------------------
+Yêu cầu: Máy Windows đã cài Python 3.10 – 3.12 (khuyến nghị Python 3.11 hoặc 3.12, có tick "Add python.exe to PATH").
+Windows 10/11 mặc định đã có sẵn Edge WebView2 Runtime.
+
+Cách chạy nhanh nhất (khuyến nghị):
+  - Giải nén toàn bộ file ZIP ra thư mục bất kỳ (KHÔNG chạy trực tiếp bên trong cửa sổ ZIP).
+  - Mở thư mục `taxcap-desktop/` và nhấn đúp chuột vào file `Chay_TaxCap_Desktop.bat`.
+  - Lần đầu tiên chạy sẽ tự tạo `.venv` và cài thư viện cần thiết (mất khoảng 1–2 phút), sau đó cửa sổ TaxCap Desktop sẽ tự mở lên.
+  - Từ lần thứ 2 trở đi, mở thẳng ứng dụng chỉ trong 1–2 giây.
+  - Nếu có lỗi khởi chạy, cửa sổ sẽ tự dừng lại để bạn đọc thông báo và lưu chi tiết tại `%APPDATA%\TaxCapDesktop\taxcap_error.log`.
+
+Hoặc chạy thủ công bằng PowerShell / Command Prompt trong thư mục `taxcap-desktop/`:
+  pip install -r requirements.txt
+  python app.py
+
+Lưu ý về mô hình ONNX và ảnh nền Trống đồng:
+  - Cổng Hóa đơn điện tử (HĐĐT) tự giải Captcha SVG 2 tầng cục bộ, KHÔNG cần file ONNX.
+  - Cổng DVC / Thuế điện tử cần file `ddddocr_old.onnx`: copy file `ddddocr_old.onnx` từ bản gốc của bạn vào thư mục `taxcap-desktop/assets/` (hoặc vào tab "Cài đặt & Bản quyền" trong app để chọn đường dẫn tới file `.onnx`).
+  - 2 ảnh nền Trống đồng (`viewinvoice-bg.jpg`, `sign-check.jpg`) sẽ tự động được trích xuất và lưu cache ngay từ gói `.zip` hóa đơn đầu tiên bạn tải về.
+
+Kiểm tra trùng khớp HWID với Chrome Extension:
+  - Mở PowerShell trong `taxcap-desktop/` và chạy:
+    python tools/verify_hwid.py
+
+----------------------------------------------------------------------
+PHẦN 2: CÀI THỬ EXTENSION CHROME (TAXCAP CAPTCHA)
+----------------------------------------------------------------------
+1. Nếu dùng giải Captcha ảnh trên các cổng ngoài HĐĐT, hãy copy file `ddddocr_old.onnx` vào thư mục `extension-captcha/thu_vien/`.
+2. Mở Chrome / Edge / Cốc Cốc, truy cập:
+   chrome://extensions
+3. Bật công tắc "Chế độ dành cho nhà phát triển" (Developer mode) ở góc trên bên phải.
+4. Nhấn "Tải tiện ích đã giải nén" (Load unpacked) và chọn thư mục `extension-captcha/`.
+5. Ghim icon TaxCap Captcha lên thanh công cụ và nhấn mở — vào thẳng giao diện Captcha 46 cổng + Bản quyền.

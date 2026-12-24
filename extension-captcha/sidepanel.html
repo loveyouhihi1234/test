@@ -1,0 +1,482 @@
+<!doctype html>
+<html lang="vi">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>TaxCap Captcha — Tự điền Captcha 46 cổng</title>
+    <style>
+      * { box-sizing: border-box; }
+      body {
+        margin: 0;
+        width: 100%;
+        min-height: 100vh;
+        overflow-y: auto;
+        font: 12.5px/1.45 "Segoe UI", system-ui, -apple-system, sans-serif;
+        color: #0f172a;
+        background: #f8fafc;
+      }
+      .header {
+        position: sticky;
+        top: 0;
+        z-index: 10;
+        background: #ffffff;
+        border-bottom: 1px solid #e2e8f0;
+      }
+      .header-top {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 8px;
+        padding: 10px 14px 8px;
+      }
+      .brand {
+        font-weight: 700;
+        font-size: 14px;
+        color: #0f172a;
+        display: flex;
+        align-items: baseline;
+        gap: 6px;
+      }
+      .brand-ver {
+        font-size: 10.5px;
+        font-weight: 500;
+        color: #64748b;
+      }
+      .sub { font-size: 11px; color: #64748b; }
+      .toggle {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        font-weight: 600;
+        font-size: 12px;
+        cursor: pointer;
+        flex-shrink: 0;
+      }
+      .tabs {
+        display: grid;
+        grid-template-columns: repeat(2, 1fr);
+        gap: 6px;
+        padding: 0 12px 9px;
+      }
+      .tab-btn {
+        border: 1px solid transparent;
+        background: #f1f5f9;
+        color: #475569;
+        font: inherit;
+        font-size: 12px;
+        font-weight: 600;
+        padding: 6px 8px;
+        border-radius: 6px;
+        cursor: pointer;
+        text-align: center;
+        white-space: nowrap;
+        transition: background-color 140ms ease, color 140ms ease;
+      }
+      .tab-btn:hover:not(:disabled):not(.active) { background: #e2e8f0; color: #0f172a; }
+      .tab-btn.active {
+        background: #0b6bcb;
+        color: #ffffff;
+      }
+      .tab-btn:disabled {
+        background: #f1f5f9;
+        color: #475569;
+        opacity: 0.45;
+        cursor: not-allowed;
+      }
+      .lock-pill {
+        display: inline-flex;
+        align-items: center;
+        padding: 3px 8px;
+        border-radius: 6px;
+        font-size: 11px;
+        font-weight: 600;
+        background: #fef3c7;
+        color: #92400e;
+        border: 1px solid #fcd34d;
+        flex-shrink: 0;
+      }
+      .lic-grid {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 6px;
+        margin: 8px 0;
+      }
+      .lic-cell {
+        background: #f8fafc;
+        border: 1px solid #e2e8f0;
+        border-radius: 6px;
+        padding: 6px 8px;
+      }
+      .lic-cell-label { font-size: 10px; color: #64748b; }
+      .lic-cell-val { font-size: 11.5px; font-weight: 600; color: #0f172a; margin-top: 1px; }
+      details.subtle-details {
+        margin-top: 6px;
+        margin-bottom: 4px;
+        font-size: 11px;
+        color: #475569;
+      }
+      details.subtle-details summary {
+        cursor: pointer;
+        margin-bottom: 6px;
+        font-weight: 600;
+      }
+      .domain-list {
+        max-height: 175px;
+        overflow-y: auto;
+        border: 1px solid #e2e8f0;
+        border-radius: 6px;
+        background: #f8fafc;
+        padding: 6px 8px;
+        display: flex;
+        flex-direction: column;
+        gap: 4px;
+      }
+      .domain-row {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 6px;
+        font-size: 10.5px;
+        border-bottom: 1px solid #f1f5f9;
+        padding-bottom: 3px;
+      }
+      .domain-row:last-child { border-bottom: none; padding-bottom: 0; }
+      .domain-host {
+        font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+        color: #0f172a;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+      }
+      .domain-tag {
+        flex-shrink: 0;
+        font-size: 9.5px;
+        color: #475569;
+        background: #e2e8f0;
+        border-radius: 4px;
+        padding: 1px 5px;
+      }
+      .tab-panel { padding: 12px 12px 16px; }
+      .hidden { display: none !important; }
+      .section {
+        margin-bottom: 10px;
+        padding: 11px 12px;
+        background: #ffffff;
+        border: 1px solid #e2e8f0;
+        border-radius: 8px;
+      }
+      .section:last-child { margin-bottom: 0; }
+      .section-title {
+        font-size: 11.5px;
+        font-weight: 700;
+        color: #334155;
+        margin: 0 0 8px;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 8px;
+      }
+      .row {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding: 4.5px 0;
+        cursor: pointer;
+        gap: 8px;
+      }
+      .pause-row {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 6px;
+        margin-top: 8px;
+      }
+      button {
+        font: inherit;
+        cursor: pointer;
+        border-radius: 6px;
+        border: 1px solid #cbd5e1;
+        background: #ffffff;
+        color: #0f172a;
+        padding: 6px 10px;
+      }
+      button:hover:not(:disabled) { background: #f1f5f9; }
+      button.primary {
+        background: #0b6bcb;
+        border-color: #0b6bcb;
+        color: #ffffff;
+        font-weight: 600;
+      }
+      button.primary:hover:not(:disabled) { background: #0958a8; }
+      button.sm {
+        padding: 4px 9px;
+        font-size: 11px;
+      }
+      button:disabled { opacity: 0.55; cursor: not-allowed; }
+      input[type="text"], input[type="password"], select {
+        width: 100%;
+        padding: 7px 9px;
+        border: 1px solid #cbd5e1;
+        border-radius: 6px;
+        font: inherit;
+        background: #ffffff;
+        color: #0f172a;
+        margin-bottom: 8px;
+      }
+      input[type="text"]:focus {
+        outline: 2px solid rgba(11, 107, 203, 0.25);
+        border-color: #0b6bcb;
+      }
+      .field-label {
+        display: block;
+        font-size: 11.5px;
+        font-weight: 600;
+        color: #334155;
+        margin-bottom: 4px;
+      }
+      .status { margin-top: 6px; font-size: 11.5px; color: #475569; min-height: 16px; }
+      .status.ok { color: #15803d; font-weight: 600; }
+      .status.err { color: #b91c1c; font-weight: 600; }
+      .alert-warn {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 8px;
+        padding: 9px 11px;
+        margin-bottom: 10px;
+        border-radius: 8px;
+        border: 1px solid #fcd34d;
+        background: #fffbeb;
+        color: #92400e;
+        font-size: 11.5px;
+        line-height: 1.45;
+      }
+      .stats { display: flex; gap: 24px; font-variant-numeric: tabular-nums; }
+      .stat-num { font-size: 19px; font-weight: 700; color: #0f172a; }
+      .badge {
+        display: inline-block;
+        padding: 1px 6px;
+        border-radius: 4px;
+        font-size: 10px;
+        font-weight: 600;
+      }
+      .badge.verified { background: #dcfce7; color: #166534; }
+      .mono {
+        font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+        font-variant-numeric: tabular-nums;
+      }
+    </style>
+  </head>
+  <body>
+    <header class="header">
+      <div class="header-top">
+        <div>
+          <div class="brand">
+            <span>TaxCap Captcha</span>
+            <span class="brand-ver">v2.2.0</span>
+          </div>
+          <div class="sub">Giải cục bộ 100% (SVG + ONNX) · 46 cổng</div>
+        </div>
+        <label class="toggle hidden" id="enabledToggleWrap">
+          <input type="checkbox" id="enabledToggle" />
+          <span id="enabledLabel">Đang bật</span>
+        </label>
+        <span id="lockHeaderPill" class="lock-pill">Chưa kích hoạt</span>
+      </div>
+      <nav class="tabs" role="tablist" aria-label="Trang chức năng TaxCap Captcha">
+        <button type="button" role="tab" class="tab-btn active" data-tab="captcha" aria-selected="true" disabled>
+          Captcha
+        </button>
+        <button type="button" role="tab" class="tab-btn" data-tab="config" aria-selected="false" disabled>
+          Cấu hình &amp; Bản quyền
+        </button>
+      </nav>
+    </header>
+
+    <!-- MÀN HÌNH KHÓA: KÍCH HOẠT MÃ BẢN QUYỀN -->
+    <section id="panel-activate" class="tab-panel" aria-label="Kích hoạt bản quyền TaxCap Captcha">
+      <div id="activateAlert" class="alert-warn hidden">
+        <span id="activateAlertText"></span>
+      </div>
+
+      <div class="section">
+        <div class="section-title">
+          <span>Kích hoạt để mở khóa TaxCap Captcha</span>
+          <span class="sub">Đồng bộ 15 phút/lần</span>
+        </div>
+
+        <label class="field-label" for="activateKeyInput">Mã kích hoạt</label>
+        <input
+          type="text"
+          id="activateKeyInput"
+          class="mono"
+          placeholder="Ví dụ: TC-MINH-8F2A"
+          autocomplete="off"
+          style="text-transform:uppercase;"
+        />
+
+        <div id="activateUrlDirectWrap" class="hidden">
+          <label class="field-label" for="activateApiInput">URL Google Apps Script (chế độ Dev)</label>
+          <input
+            type="text"
+            id="activateApiInput"
+            placeholder="https://script.google.com/macros/s/.../exec"
+            autocomplete="off"
+          />
+        </div>
+
+        <button type="button" class="primary" id="activateBtn" style="width:100%;">
+          Kích hoạt &amp; Mở khóa
+        </button>
+        <div class="status" id="activateStatus"></div>
+      </div>
+
+      <div class="section">
+        <div class="section-title">Thông tin thiết bị &amp; đồng bộ bản quyền</div>
+        <div class="sub" style="line-height:1.55;">
+          • Mã thiết bị (phần cứng): <code class="mono" id="activateDeviceId">—</code>
+          <span id="activateDeviceLabel"></span><br />
+          • Dùng chung mã thiết bị phần cứng với <strong>TaxCap Desktop</strong> (cài song song trên cùng 1 máy Windows chỉ tính 1 thiết bị).<br />
+          • Giải Captcha 100% cục bộ bằng <strong>SVG 3 tầng + ONNX WASM</strong>, không gửi ảnh ra mạng.
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 1: CAPTCHA -->
+    <main id="panel-captcha" class="tab-panel hidden">
+      <div class="section">
+        <div class="section-title">
+          <span>Thống kê hôm nay</span>
+          <span id="activeModeChip" class="sub">Cục bộ · SVG + ONNX</span>
+        </div>
+        <div class="stats">
+          <div>
+            <div class="stat-num" id="statSolved">0</div>
+            <div class="sub">Đã đọc</div>
+          </div>
+          <div>
+            <div class="stat-num" id="statFailed">0</div>
+            <div class="sub">Lỗi</div>
+          </div>
+        </div>
+        <div class="pause-row">
+          <button type="button" id="pause15Btn">Tạm dừng 15p</button>
+          <button type="button" id="resumeBtn">Tiếp tục ngay</button>
+        </div>
+        <div class="status" id="pauseStatus"></div>
+      </div>
+
+      <div class="section">
+        <div class="section-title">
+          <span>4 cổng Thuế chính</span>
+          <span class="sub">SVG 3 tầng &amp; ONNX</span>
+        </div>
+        <label class="row">
+          <span>Hóa đơn điện tử (SVG &lt;5ms → ONNX)</span>
+          <input type="checkbox" data-portal="hddt" />
+        </label>
+        <label class="row">
+          <span>Thuế điện tử (eTax · ONNX)</span>
+          <input type="checkbox" data-portal="tdt" />
+        </label>
+        <label class="row">
+          <span>Dịch vụ công Thuế (DVC · ONNX)</span>
+          <input type="checkbox" data-portal="dvc" />
+        </label>
+        <label class="row">
+          <span>Tra cứu NNT (ONNX)</span>
+          <input type="checkbox" data-portal="tracuunnt" />
+        </label>
+      </div>
+
+      <div class="section">
+        <div class="section-title">
+          <span id="extGroupTitle">Cổng mở rộng</span>
+          <span class="sub" id="extTotalBadge">ONNX cục bộ</span>
+        </div>
+        <label class="row">
+          <span id="extGovLabel">Thuế · BHXH · Hải quan · DVCQG</span>
+          <input type="checkbox" data-portal="ext_gov" />
+        </label>
+        <label class="row">
+          <span id="extBankLabel">Hóa đơn Ngân hàng</span>
+          <input type="checkbox" data-portal="ext_bank" />
+        </label>
+        <label class="row">
+          <span id="extInvoiceLabel">Tra cứu Hóa đơn NCC &amp; Doanh nghiệp</span>
+          <input type="checkbox" data-portal="ext_invoice" />
+        </label>
+        <details class="subtle-details" id="extDomainsDetails">
+          <summary id="extDomainsSummary">Xem danh sách tên miền mở rộng</summary>
+          <div class="domain-list" id="extDomainList"></div>
+        </details>
+      </div>
+    </main>
+
+    <!-- TAB 2: CẤU HÌNH & BẢN QUYỀN -->
+    <section id="panel-config" class="tab-panel hidden">
+      <div class="section">
+        <div class="section-title">
+          <span>Bản quyền &amp; Thiết bị</span>
+          <span class="badge verified" id="licBadge">Đang hoạt động</span>
+        </div>
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;">
+          <strong id="licUserName" style="font-size:12.5px;">—</strong>
+          <code class="mono" id="licCodeText" style="font-size:11px;color:#0369a1;">—</code>
+        </div>
+        <div class="lic-grid">
+          <div class="lic-cell">
+            <div class="lic-cell-label">Hạn sử dụng</div>
+            <div class="lic-cell-val mono" id="licExpires">—</div>
+          </div>
+          <div class="lic-cell">
+            <div class="lic-cell-label">Thiết bị</div>
+            <div class="lic-cell-val mono" id="licDevices">—</div>
+          </div>
+          <div class="lic-cell">
+            <div class="lic-cell-label">Giới hạn MST (Desktop)</div>
+            <div class="lic-cell-val mono" id="licMst">—</div>
+          </div>
+          <div class="lic-cell">
+            <div class="lic-cell-label">Hôm nay</div>
+            <div class="lic-cell-val mono" id="licUsageToday">—</div>
+          </div>
+          <div class="lic-cell">
+            <div class="lic-cell-label">Tổng lượt Captcha</div>
+            <div class="lic-cell-val mono" id="licCaptchaUsage">—</div>
+          </div>
+          <div class="lic-cell">
+            <div class="lic-cell-label">Đồng bộ Google Sheet</div>
+            <div class="lic-cell-val" id="licSyncInfo">15 phút/lần</div>
+          </div>
+        </div>
+        <div class="sub" id="licDeviceMeta" style="margin-bottom:8px;"></div>
+        <div style="display:flex;gap:6px;">
+          <button type="button" class="sm" id="licRefreshBtn" style="flex:1;">Đồng bộ ngay</button>
+          <button type="button" class="sm" id="licDeactivateBtn">Đăng xuất key</button>
+        </div>
+        <div class="status" id="licActionStatus"></div>
+      </div>
+
+      <div class="section">
+        <div class="section-title">
+          <span>Bộ giải cục bộ (SVG + ONNX WASM)</span>
+          <span class="badge verified">100% Offline</span>
+        </div>
+        <div class="sub" style="line-height:1.55;margin-bottom:8px;">
+          • <strong>HĐĐT:</strong> SVG mẫu (&lt;5ms) → SVG chữ ký nét → ONNX (<code class="mono">ddddocr_old.onnx</code>)<br />
+          • <strong>Các cổng ảnh PNG/JPEG:</strong> Chạy ONNX Runtime WASM trực tiếp trên máy, không cần API Key, không gửi ảnh ra mạng.<br />
+          • <strong>Phạm vi:</strong> <span id="configPortalCount">46 cổng</span> (Thuế, BHXH, Hải quan, DVCQG, Ngân hàng &amp; NCC Hóa đơn).
+        </div>
+        <button type="button" class="primary" id="pingBtn" style="width:100%;">
+          Kiểm tra nạp mô hình ONNX
+        </button>
+        <div class="status" id="pingStatus"></div>
+      </div>
+    </section>
+
+    <script src="config.js"></script>
+    <script src="license.js"></script>
+    <script src="content/cau_hinh_cong.js"></script>
+    <script src="sidepanel.js"></script>
+  </body>
+</html>
